@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pachetron chess engine</title>
+<meta name="description" content="Pachetron — a UCI chess engine with its own NNUE evaluation, by Juan Manuel Pache Marconell.">
+<style>
+  :root{--bg:#f7f5ef;--fg:#1c1b18;--muted:#6b675c;--accent:#8b2f1c;--line:#dcd7c9;--card:#fffdf8;--mono:ui-monospace,Consolas,"Cascadia Mono",monospace}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161512;--fg:#ece7da;--muted:#a19a89;--accent:#e07a5f;--line:#33302a;--card:#1f1d19}}
+  :root[data-theme="dark"]{--bg:#161512;--fg:#ece7da;--muted:#a19a89;--accent:#e07a5f;--line:#33302a;--card:#1f1d19}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 Georgia,"Times New Roman",serif}
+  main{max-width:860px;margin:0 auto;padding:40px 16px 64px}
+  header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+  h1{font-size:44px;margin:0 0 6px;letter-spacing:-.01em}
+  h1 span{color:var(--accent)}
+  .tag{color:var(--muted);font-size:17px;margin:0}
+  h2{font-size:22px;margin:36px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  p{margin:10px 0}
+  .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:bold;margin:14px 10px 0 0}
+  .btn.alt{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15.5px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+  th{color:var(--muted);font-weight:normal;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+  td.num{text-align:right;font-family:var(--mono)}
+  code,pre{font-family:var(--mono);font-size:14.5px}
+  pre{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;overflow:auto}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .card b{display:block;font-size:30px;font-family:var(--mono);color:var(--accent)}
+  .card span{color:var(--muted);font-size:14px}
+  footer{margin-top:48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><span>Pachetron</span></h1>
+  <p class="tag">A UCI chess engine with its own NNUE evaluation · by Juan Manuel Pache Marconell, Teruel (Spain)</p>
+  <a class="btn" href="https://github.com/jumapama/pachetron/releases">Download Pachetron 1.0 (Windows x64)</a>
+  <a class="btn alt" href="https://github.com/jumapama/pachetron">GitHub</a>
+</header>
+
+<div class="cards">
+  <div class="card"><b>≈3535</b><span>estimated Elo, CCRL Blitz scale (1 thread)</span></div>
+  <div class="card"><b>768</b><span>hidden neurons, PNNUE16 net, 8 output buckets</span></div>
+  <div class="card"><b>1.65B</b><span>training positions, self-played and self-labelled</span></div>
+</div>
+
+<h2>What it is</h2>
+<p>Pachetron is a single-binary chess engine written in C++ (developed since May 2026): original alpha-beta search with modern pruning and reductions, Lazy SMP, pondering and Syzygy tablebases (Fathom). Its evaluation is an NNUE of the author's own format (<code>PNNUE16</code>: 768 hidden neurons, SCReLU, 8 output buckets by material, king-bucketed inputs), trained with the author's own trainer on positions generated and labelled by the engine itself. A classical hand-crafted evaluation remains available (<code>UseNNUE=false</code>).</p>
+
+<h2>Strength</h2>
+<p>Measured by the author with cutechess-cli, 1 thread, 128 MB hash, no tablebases, paired openings (UHO book).</p>
+<table>
+  <tr><th>Opponent</th><th>Time control</th><th>Games</th><th>Score</th><th>Elo diff</th></tr>
+  <tr><td>Deep Shredder 14</td><td>10+0.1, UHO book</td><td class="num">1000</td><td class="num">≈45 %</td><td class="num">−35 ±12</td></tr>
+  <tr><td>Stockfish 8</td><td>10+0.1 (October, previous net)</td><td class="num">1000+</td><td class="num">≈63 %</td><td class="num">≈ +90</td></tr>
+  <tr><td>HIARCS 15.4</td><td>2 min/game (September)</td><td class="num">75</td><td class="num">≈63 %</td><td class="num">≈ +90</td></tr>
+</table>
+<p>Deep Shredder 14 is rated about 3570 on CCRL Blitz; independent testing is welcome and will replace these estimates.</p>
+
+<h2>Origin and similarity</h2>
+<p>Search, move generation, evaluation code, network format and training pipeline are original. The first training corpus (~240M positions) was labelled with Stockfish 18 as teacher; every later generation is self-played and self-labelled by Pachetron. The <a href="https://github.com/FireFather/sim03">sim03</a> similarity test (100 ms, reference matrix of 36 engines) gives:</p>
+<table>
+  <tr><th>Evaluation</th><th>Highest agreement</th><th>vs Stockfish 15</th><th>Reading</th></tr>
+  <tr><td>Classical (same search)</td><td class="num">49.6 % (Berserk)</td><td class="num">43.9 %</td><td>unrelated to any engine</td></tr>
+  <tr><td>NNUE 1.0</td><td class="num">59.2 % (Stockfish 15)</td><td class="num">59.2 %</td><td>teacher influence in the evaluation; tracked at every release</td></tr>
+</table>
+<p>For reference, independent NNUE engines sit at 53–55 % vs Stockfish 15 in the same matrix and Stockfish derivatives at 60–65 %. Full report: <a href="similarity.html">similarity</a>.</p>
+
+<h2>Usage</h2>
+<p>Unzip and add <code>pachetron.exe</code> to any UCI GUI (Arena, CuteChess, Banksia, ChessBase/Fritz, Shredder). The network is embedded in the executable; <code>EvalFile</code> can point to another <code>.pnnue</code>.</p>
+<table>
+  <tr><th>Option</th><th>Default</th><th></th></tr>
+  <tr><td><code>Threads</code></td><td class="num">1</td><td>Lazy SMP</td></tr>
+  <tr><td><code>Hash</code></td><td class="num">64</td><td>MB</td></tr>
+  <tr><td><code>UseNNUE</code></td><td>true</td><td>false = classical evaluation, same search</td></tr>
+  <tr><td><code>MateNetGuard</code></td><td>true</td><td>with ≤12 pieces and a cornered king, pruning is relaxed so long mates are found</td></tr>
+  <tr><td><code>SyzygyPath</code></td><td>&lt;empty&gt;</td><td>5/6-piece tablebases</td></tr>
+  <tr><td><code>Syzygy50MoveRule</code></td><td>true</td><td></td></tr>
+  <tr><td><code>Ponder</code></td><td>false</td><td></td></tr>
+  <tr><td><code>Move Overhead</code></td><td class="num">30</td><td>ms</td></tr>
+</table>
+<p>Tuning parameters are hidden but accepted; set <code>PACHETRON_DEV=1</code> in the environment to list them.</p>
+<p>Requirements: Windows x64 with AVX2. Linux builds on request.</p>
+
+<h2>Licence</h2>
+<p>© 2026 Juan Manuel Pache Marconell. Free for personal and non-commercial use, including engine testing and rating lists. Redistribution of modified binaries, commercial use and reverse engineering are not permitted without written permission. Provided as is, without warranty. The source code is not published.</p>
+
+<h2>Also in progress</h2>
+<p>A GUI for UCI engines (Qt, desktop and Android) with Pachetron built in.</p>
+<footer>Development uses AI-assisted coding tools (Anthropic Claude and OpenAI models) for implementation and analysis; design, data generation, training, testing and every decision are the author's. Contact: GitHub, jumapama.</footer>
+</main>
+</body>
+</html>

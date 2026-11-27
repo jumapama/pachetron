@@ -1,0 +1,12 @@
+Pachetron chess engine
+Copyright (c) 2026 Juan Manuel Pache Marconell. All rights reserved.
+
+Permission is granted to download and use the binary and network files free of charge for personal
+and non-commercial purposes, including engine testing, tournaments and rating lists, and to
+redistribute the unmodified release archive. Redistribution of modified binaries or networks,
+commercial use and reverse engineering are not permitted without written permission of the author.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+Syzygy tablebase probing uses the Fathom library (MIT licence, Copyright (c) 2013-2018 Ronald de Man,
+Basil Falcinelli, Jon Dart).
